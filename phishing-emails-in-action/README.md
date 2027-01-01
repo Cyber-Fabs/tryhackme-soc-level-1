@@ -18,6 +18,7 @@
 | Sample 1 (`Cancel Your Order`) | PayPal / Fake $120 Gift Card Receipt | Spoofed `From` display name, gibberish sender address, unusual `To` address, urgency lure, shortened URL | `hxxps://is[.]gd/6oCJ4m?#-u7g?ah7Je1` (sender: `sultanbogor[.]com`) | `Phishing` |
 | Sample 2 (`Track Your Package`) | Distribution Center / Fake Shipping Notification | Spoofed display name, misleading tracking-number hyperlink, embedded tracking pixel, auto-blocked images/links | `hxxp://devret[.]xyz/4833mt11254939vf6888zq22032si1269du1508rr` (pixel: `hxxp://devret[.]xyz/Creatives/Tracking.png`, sender: `beginpro[.]club`) | `Phishing` |
 | Sample 3 (`Download Document Here`) | Citrix / OneDrive / Adobe / Outlook (Fake Fax) | Artificial urgency (same-day expiration), layered brand impersonation, multi-stage URL redirection, fake login portal, formatting/grammar errors | `hxxp://bdkmotorsport[.]com/wp-duua` (sender: `nirb@profilty[.]com`) | `Phishing` |
+| Sample 4 (`Your Account Is on Hold`) | Netflix (`Netllx`) / Billing Issue | Spoofed display name with typo (`Netllx`), unrelated sender domain, BCC recipient, urgency lure, malicious PDF attachment with embedded link, atypical phone number | PDF attachment (`Payment update...pdf`) with embedded `Update Payment Account` link (sender: `z99@musacombi[.]online`) | `Phishing` |
 
 ## Breakdown by Sample
 ### Sample 1: Cancel Your Order (Fake PayPal Receipt)
@@ -60,4 +61,17 @@
   - Do not enter credentials or interact with any links in the redirection chain.
   - Block the sender domain (`profilty[.]com`) and malicious hosting domain (`bdkmotorsport[.]com`) at the email gateway and web proxy.
   - If a user submitted credentials, reset their password immediately, revoke active sessions, verify MFA is enabled, and check mail/proxy logs for additional victims[cite: 10, 11, 12].
+  - ### Sample 4: Your Account Is on Hold (Fake Netflix Billing & Malicious Attachment)
+- **Social Engineering Tactic:** Urgency and account-loss fear—claims the recipient's account is suspended/on hold due to a billing issue to pressure them into opening the attached PDF right away[cite: 13].
+- **Header / Sender Red Flags:**
+  - **Display Name Spoofing & Typos:** Displays as `Netllx billing` (misspelled `Netllx` instead of `Netflix`) with the subject `Netllx ID Suspended`, while the actual sender address is `z99@musacombi[.]online`[cite: 13].
+  - **Recipient Field:** Delivered via `Bcc:` rather than a direct `To:` address[cite: 13].
+- **Body / Link / Attachment Findings:**
+  - **Brand Impersonation & Trust Signals:** Uses rendered HTML, Netflix logos, and a legitimate Netflix Help Center URL (`help.netflix[.]com`) to appear credible[cite: 13, 14].
+  - **Atypical Contact Info:** Includes an unusual phone number format (`007-808-321-2130`)[cite: 14].
+  - **Attachment Manipulation:** Instead of placing the malicious link directly in the email body (to help evade standard email filters), the attacker attaches a PDF (`Payment update...pdf`) containing an embedded **Update Payment Account** link that redirects to a non-Netflix domain[cite: 13, 14].
+- **Action Taken / Remediation:**
+  - Do not open the PDF attachment or click the embedded link.
+  - Block the sender domain (`musacombi[.]online`) and quarantine matching emails with the suspicious PDF attachment at the email gateway.
+  - Analyze the PDF safely in an isolated sandbox to extract the final embedded URL indicator, and check mail logs for any affected recipients.
 
