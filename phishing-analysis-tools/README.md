@@ -35,7 +35,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Case 1 (`Your Account Is on Hold`) | Thunderbird (`View -> Message Source`), link inspection | Brand impersonation (`Netflix`), lookalike sender domain (`gogolecloud[.]com`), missing spaces in subject line, mismatched `Return-Path` domain, shortened URL in CTA button | `10[.]197[.]37[.]234` (`Received: from`), `etekno[.]xyz` (`Return-Path`), `gogolecloud[.]com`, `hxxps://t[.]co/yuxfZmBKPg?amp=1` | `Phishing` |
 | Case 2 (`Update Payment Details`) | ANY.RUN sandbox (Processes, Connections/DNS Requests) | Malicious PDF attachment masquerading as a Netflix payment update; classified as `Suspicious activity`; spawns embedded URL redirect | `Payment-updateid.pdf`, MD5: `4a2775eae2ebef41901a3f08d3b857c8`, `hxxps://lihi1[.]com/JqdmJ`, `35[.]244[.]149[.]249` | `Phishing / Suspicious` |
-| Case 3 | `TBD` | `TBD` | `TBD` | `Phishing` |
+| Case 3 (`Excel Executable`) | ANY.RUN sandbox (Processes, More Info, Network/Threats) | Malicious `.xlsx` attachment exploiting `CVE-2017-11882` via `EQNEDT32.EXE` to download COVID-themed malware | `CBJ200620039539.xlsx`, `EQNEDT32.EXE`, `CVE-2017-11882`, `biz9holdings[.]com` | `Malicious` |
 
 ## Breakdown by Case
 
@@ -68,4 +68,20 @@
   - Add the MD5 hash (`4a2775eae2ebef41901a3f08d3b857c8`), URL (`hxxps://lihi1[.]com/JqdmJ`), domain (`lihi1[.]com`), and IP (`35[.]244[.]149[.]249`) to email gateway, web proxy, and EDR blocklists.
   - Check mail logs for any other messages containing this attachment hash and quarantine them.
 ```[cite: 25, 26]
+### Case 3: Excel Executable (Malicious `.xlsx` & CVE-2017-11882 in ANY.RUN)
+- **Tools Used:** **ANY.RUN** interactive malware sandbox (Processes, "More Info" menu, and network threat alerts).
+- **Attachment & Execution Findings:**
+  - **Malicious Attachment:** `CBJ200620039539.xlsx`.
+  - **Suspicious Process Created:** `EQNEDT32.EXE` (Microsoft Equation Editor).
+  - **Binary Path:** `C:\Program Files\Common Files\Microsoft Shared\...` *(paste full path from TryHackMe)*.
+  - **Exploited Vulnerability:** **`CVE-2017-11882`** (Microsoft Office Equation Editor memory corruption vulnerability).
+- **Network / Threat Indicators:**
+  - **Malware Download Domain:** `biz9holdings[.]com` (serves COVID-themed malware).
+  - **Associated Network Threat:** `ET INFO Suspicious GET Request with Possible CO...` *(paste full alert name from TryHackMe)*.
+- **Action Taken / Remediation:**
+  - Do not open `CBJ200620039539.xlsx` or allow `EQNEDT32.EXE` execution outside an isolated sandbox.
+  - Block `biz9holdings[.]com` at the DNS/web proxy and email gateway.
+  - Ensure Microsoft Office is patched against `CVE-2017-11882` (or disable `EQNEDT32.EXE`), and hunt endpoint/network logs for any `EQNEDT32.EXE` child processes or requests to `biz9holdings[.]com`.
+```[cite: 27, 28, 29]
+
 
