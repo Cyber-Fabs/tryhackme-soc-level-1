@@ -10,18 +10,47 @@
 - Use specialized tools for effective email investigation
 - Perform IP and URL analysis, including reputation lookups
 - Investigate real-world phishing cases to strengthen analyst workflows
+- ## Analysis Toolkit
+- **Email Header Analysis:**
+  - **Google Admin Toolbox (Messageheader):** Extracts sender IP, routing hops, delivery delays, and SPF/DKIM authentication results.
+  - **Message Header Analyzer:** Parses raw email headers into a readable summary, received-headers table, and diagnostic report.
+- **IP & URL Reputation Analysis:**
+  - **IPinfo:** Retrieves geolocation, ASN, hostname, and organization ownership details for IP addresses.
+  - **URLScan.io:** Safely simulates visiting a URL in a sandbox, capturing screenshots, redirects, HTTP transactions, and verdicts.
+  - **Cisco Talos IP & Domain Reputation Center:** Checks sender/web reputation, email volume trends, content categories, and blocklist status.- **Email Body & URL Extraction:**
+  - **Manual Link Inspection:** Right-clicking a button/link and selecting **Copy link address** (or inspecting raw HTML) to check the true destination without visiting it[cite: 18].
+  - **URL Extraction Tools & CyberChef:** Automatically parses all embedded URLs from raw email content so hidden or obfuscated links aren't missed[cite: 18].
+- **Attachment & File Hash Analysis:**
+  - **`sha256sum` (Linux):** Safely generates the SHA256 hash of a suspicious attachment inside a lab or sandbox environment (`sha256sum shady_attachment.pdf`)[cite: 19].
+  - **Cisco Talos File Reputation:** Looks up file hashes to identify malicious flags and detection aliases (e.g., `Phishing/PDF.Malurl.XG5`, `PDF.PhishingX-gen [Phish]`)[cite: 19].
+  - **VirusTotal:** Checks file hashes, URLs, IPs, and domains across dozens of security vendors (e.g., `33/65` detections) and provides threat labels, categories, and behavior tags[cite: 20].- **All-in-One Phishing Investigation Platforms:**
+  - **PhishTool:** Centralizes phishing triage by combining email metadata, rendered/raw HTML and source views, authentication results (`SPF`/`DKIM`/`DMARC`), transmission hops, embedded URL extraction, built-in **VirusTotal** lookups, and formal case resolution (disposition, flagged artifacts, classification codes, and analyst notes)[cite: 21, 22, 23].
+
+
+
+
 
 ## Investigation Log
 | Case | Tools Used | Key Findings / Red Flags | Indicators (Defanged) | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| Case 1 | `TBD` | `TBD` | `TBD` | `Phishing` |
+| Case 1 (`Your Account Is on Hold`) | Thunderbird (`View -> Message Source`), link inspection | Brand impersonation (`Netflix`), lookalike sender domain (`gogolecloud[.]com`), missing spaces in subject line, mismatched `Return-Path` domain, shortened URL in CTA button | `10[.]197[.]37[.]234` (`Received: from`), `etekno[.]xyz` (`Return-Path`), `gogolecloud[.]com`, `hxxps://t[.]co/yuxfZmBKPg?amp=1` | `Phishing` |
 | Case 2 | `TBD` | `TBD` | `TBD` | `Phishing` |
 | Case 3 | `TBD` | `TBD` | `TBD` | `Phishing` |
 
 ## Breakdown by Case
 
-### Case 1: *(Title)*
-- **Tools Used:**
+### ### Case 1: Your Account Is on Hold (Impersonated Netflix Billing Notice)
+- **Tools Used:** Mozilla Thunderbird (`View -> Message Source` for raw headers and HTML inspection; safe link inspection on the CTA button).
 - **Header / Sender Red Flags:**
+  - **Brand Impersonation & Display Name Spoofing:** Displays as `Netflix` to impersonate a legitimate billing alert, while the actual sender uses a randomized string and a lookalike domain (`gogolecloud[.]com`).
+  - **Subject Line Obfuscation:** `YourNetflixAccountisonHold` omits spaces to evade basic keyword-based spam filters.
+  - **Intended Recipient:** `redacted@yahoo.com` (also used as a generic greeting in the email body).
+  - **`Received: from` IP:** `10.197.37.234` (private RFC 1918 address logged in the header).
+  - **`Return-Path` Mismatch:** Points to an unrelated domain of interest, `etekno[.]xyz`.
 - **IP / URL / Reputation Findings:**
+  - **Shortened URL:** The red **UPDATE ACCOUNT NOW** button conceals a shortened `t.co` redirect link: `hxxps://t[.]co/yuxfZmBKPg?amp=1`.
 - **Action Taken / Remediation:**
+  - Do not click the shortened link or submit payment/account credentials.
+  - Block the sender domain (`gogolecloud[.]com`), `Return-Path` domain (`etekno[.]xyz`), and shortened URL (`hxxps://t[.]co/yuxfZmBKPg?amp=1`) at the email gateway and web proxy.
+  - Search mail logs for other recipients targeted by `etekno[.]xyz` or `YourNetflixAccountisonHold`, and quarantine any matching messages.
+```[cite: 23, 24]
