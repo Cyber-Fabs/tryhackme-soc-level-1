@@ -34,7 +34,7 @@
 | Case | Tools Used | Key Findings / Red Flags | Indicators (Defanged) | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
 | Case 1 (`Your Account Is on Hold`) | Thunderbird (`View -> Message Source`), link inspection | Brand impersonation (`Netflix`), lookalike sender domain (`gogolecloud[.]com`), missing spaces in subject line, mismatched `Return-Path` domain, shortened URL in CTA button | `10[.]197[.]37[.]234` (`Received: from`), `etekno[.]xyz` (`Return-Path`), `gogolecloud[.]com`, `hxxps://t[.]co/yuxfZmBKPg?amp=1` | `Phishing` |
-| Case 2 | `TBD` | `TBD` | `TBD` | `Phishing` |
+| Case 2 (`Update Payment Details`) | ANY.RUN sandbox (Processes, Connections/DNS Requests) | Malicious PDF attachment masquerading as a Netflix payment update; classified as `Suspicious activity`; spawns embedded URL redirect | `Payment-updateid.pdf`, MD5: `4a2775eae2ebef41901a3f08d3b857c8`, `hxxps://lihi1[.]com/JqdmJ`, `35[.]244[.]149[.]249` | `Phishing / Suspicious` |
 | Case 3 | `TBD` | `TBD` | `TBD` | `Phishing` |
 
 ## Breakdown by Case
@@ -54,3 +54,18 @@
   - Block the sender domain (`gogolecloud[.]com`), `Return-Path` domain (`etekno[.]xyz`), and shortened URL (`hxxps://t[.]co/yuxfZmBKPg?amp=1`) at the email gateway and web proxy.
   - Search mail logs for other recipients targeted by `etekno[.]xyz` or `YourNetflixAccountisonHold`, and quarantine any matching messages.
 ```[cite: 23, 24]
+### Case 2: Update Payment Details (Malicious PDF Attachment in ANY.RUN)
+- **Tools Used:** **ANY.RUN** interactive malware sandbox (reviewing file behavior, process execution, and network/DNS connections).
+- **Header / Attachment Red Flags:**
+  - **Brand Impersonation:** Masquerades as a **Netflix** payment update notification delivered via a PDF attachment.
+  - **Malicious Attachment:** `Payment-updateid.pdf` (MD5 hash: `4a2775eae2ebef41901a3f08d3b857c8`).
+  - **Sandbox Verdict:** Classified by ANY.RUN as **`Suspicious activity`**.
+- **IP / URL / Reputation Findings:**
+  - **Embedded Malicious URL:** In the **Processes** tab, the PDF contains and invokes `hxxps://lihi1[.]com/JqdmJ`.
+  - **Resolved IP:** In the **Connections / DNS Requests** tab, `lihi1[.]com` resolves to `35[.]244[.]149[.]249`.
+- **Action Taken / Remediation:**
+  - Do not open `Payment-updateid.pdf` or visit the embedded URL outside an isolated sandbox.
+  - Add the MD5 hash (`4a2775eae2ebef41901a3f08d3b857c8`), URL (`hxxps://lihi1[.]com/JqdmJ`), domain (`lihi1[.]com`), and IP (`35[.]244[.]149[.]249`) to email gateway, web proxy, and EDR blocklists.
+  - Check mail logs for any other messages containing this attachment hash and quarantine them.
+```[cite: 25, 26]
+
