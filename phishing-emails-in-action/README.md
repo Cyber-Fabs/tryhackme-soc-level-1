@@ -17,6 +17,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Sample 1 (`Cancel Your Order`) | PayPal / Fake $120 Gift Card Receipt | Spoofed `From` display name, gibberish sender address, unusual `To` address, urgency lure, shortened URL | `hxxps://is[.]gd/6oCJ4m?#-u7g?ah7Je1` (sender: `sultanbogor[.]com`) | `Phishing` |
 | Sample 2 (`Track Your Package`) | Distribution Center / Fake Shipping Notification | Spoofed display name, misleading tracking-number hyperlink, embedded tracking pixel, auto-blocked images/links | `hxxp://devret[.]xyz/4833mt11254939vf6888zq22032si1269du1508rr` (pixel: `hxxp://devret[.]xyz/Creatives/Tracking.png`, sender: `beginpro[.]club`) | `Phishing` |
+| Sample 3 (`Download Document Here`) | Citrix / OneDrive / Adobe / Outlook (Fake Fax) | Artificial urgency (same-day expiration), layered brand impersonation, multi-stage URL redirection, fake login portal, formatting/grammar errors | `hxxp://bdkmotorsport[.]com/wp-duua` (sender: `nirb@profilty[.]com`) | `Phishing` |
 
 ## Breakdown by Sample
 ### Sample 1: Cancel Your Order (Fake PayPal Receipt)
@@ -46,4 +47,17 @@
   - Do not load images, click the tracking link, or click the fake unsubscribe link (doing so confirms an active inbox).
   - Block the sender domain (`beginpro[.]club`) and the payload/tracking domain (`devret[.]xyz`) at the email gateway and web proxy.
   - Search mail logs to purge similar messages and identify any users who may have clicked or rendered the external images.[cite: 12, 13]
+  - ### Sample 3: Download Document Here (Multi-Stage Credential Harvesting)
+- **Social Engineering Tactic:** Artificial urgency and brand trust—claims a new 4.6 MB fax document was shared via **Citrix Attachments** with a same-day expiration date (`July 15, 2021`), pressuring the victim to act quickly[cite: 10].
+- **Header / Sender Red Flags:**
+  - **Sender / Signature Mismatch:** Sent from `Nir Barak <nirb@profilty[.]com>`, yet signed off as `Martin Rivera` at the bottom of the email[cite: 10].
+  - **Unusual Subject Line:** References a claim and entity (`RE: Claim #:HBD-4636 |> FSG Realty Holdings LLC | HBD100396391 6/25/20`) with a much older date (`6/25/20`) than the send date (`7/15/2021`)[cite: 10].
+- **Body / Link / Attachment Findings:**
+  - **Multi-Stage Redirection Chain:** Clicking **Download Document Here** redirects through a fake **OneDrive** page before landing on a fake **Adobe Document Cloud** portal hosted on a suspicious URL (`hxxp://bdkmotorsport[.]com/wp-duua`)[cite: 11, 12].
+  - **Nonsensical Wording & Formatting:** The fake Adobe page uses awkward phrasing (*"To read the document, please enter with the valid email credentials that this file was sent to"*) and prompts the user to sign in via Outlook, Office365, or Other Mail[cite: 11].
+  - **Credential Harvesting Portal:** Selecting **Outlook** opens a spoofed login prompt that returns a generic `"InValid Credentials"` error even for valid inputs, because the form simply exfiltrates credentials directly to the attacker's server[cite: 12].
+- **Action Taken / Remediation:**
+  - Do not enter credentials or interact with any links in the redirection chain.
+  - Block the sender domain (`profilty[.]com`) and malicious hosting domain (`bdkmotorsport[.]com`) at the email gateway and web proxy.
+  - If a user submitted credentials, reset their password immediately, revoke active sessions, verify MFA is enabled, and check mail/proxy logs for additional victims[cite: 10, 11, 12].
 
