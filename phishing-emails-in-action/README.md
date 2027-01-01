@@ -19,6 +19,7 @@
 | Sample 2 (`Track Your Package`) | Distribution Center / Fake Shipping Notification | Spoofed display name, misleading tracking-number hyperlink, embedded tracking pixel, auto-blocked images/links | `hxxp://devret[.]xyz/4833mt11254939vf6888zq22032si1269du1508rr` (pixel: `hxxp://devret[.]xyz/Creatives/Tracking.png`, sender: `beginpro[.]club`) | `Phishing` |
 | Sample 3 (`Download Document Here`) | Citrix / OneDrive / Adobe / Outlook (Fake Fax) | Artificial urgency (same-day expiration), layered brand impersonation, multi-stage URL redirection, fake login portal, formatting/grammar errors | `hxxp://bdkmotorsport[.]com/wp-duua` (sender: `nirb@profilty[.]com`) | `Phishing` |
 | Sample 4 (`Your Account Is on Hold`) | Netflix (`Netllx`) / Billing Issue | Spoofed display name with typo (`Netllx`), unrelated sender domain, BCC recipient, urgency lure, malicious PDF attachment with embedded link, atypical phone number | PDF attachment (`Payment update...pdf`) with embedded `Update Payment Account` link (sender: `z99@musacombi[.]online`) | `Phishing` |
+| Sample 5 (`Scheduled Shipment`) | DHL Express / Shipping Notice | Spoofed display name, unrelated sender domain (`.de`), conflicting geographical/language markers (Germany, India, Mandarin), malicious `.xlsx` attachment dropping executable | `.xlsx` attachment → `regasms.exe` (`C:\Users\admin\AppData\Roaming\regasms.exe`, sender: `info@glamcarcompany[.]de`) | `Phishing` |
 
 ## Breakdown by Sample
 ### Sample 1: Cancel Your Order (Fake PayPal Receipt)
@@ -74,4 +75,16 @@
   - Do not open the PDF attachment or click the embedded link.
   - Block the sender domain (`musacombi[.]online`) and quarantine matching emails with the suspicious PDF attachment at the email gateway.
   - Analyze the PDF safely in an isolated sandbox to extract the final embedded URL indicator, and check mail logs for any affected recipients.
+  - ### Sample 5: Scheduled Shipment (Fake DHL Express & Malicious Excel Attachment)
+- **Social Engineering Tactic:** Brand impersonation and routine business lure—claims a courier shipment was scheduled with **DHL Express** (`CBJ200620039539`) to trick the victim into opening the attached invoice[cite: 15].
+- **Header / Sender Red Flags:**
+  - **Display Name Spoofing:** Displays as `DHL Express`, while the actual sender address is an unrelated German domain (`info@glamcarcompany[.]de`)[cite: 15].
+- **Body / Link / Attachment Findings:**
+  - **Conflicting Geographical & Language Markers:** The sender uses a `.de` (Germany) domain, the invoice is addressed to Kolhapur (India), and the spreadsheet content is written in Mandarin[cite: 16].
+  - **Malicious `.xlsx` Attachment:** Contains a single clickable link disguised with a prompt to *"TO TRANSLATE LANGUAGE KINDLY CLICK ENABLE EDITING ABOVE"*[cite: 16].
+  - **Executable Payload (`regasms.exe`):** Clicking the link attempts to download and execute `regasms.exe` from `C:\Users\admin\AppData\Roaming\regasms.exe`[cite: 16, 17]. Although it triggered a 16-bit MS-DOS Subsystem error in the lab environment, successful execution could establish persistence, exfiltrate data, or deploy ransomware[cite: 16, 17].
+- **Action Taken / Remediation:**
+  - Do not open the `.xlsx` attachment or enable editing/macros.
+  - Block the sender domain (`glamcarcompany[.]de`) and quarantine matching emails with the suspicious spreadsheet at the email gateway.
+  - Add `regasms.exe` (and its file hash if extracted) to endpoint detection/blocklists, and check endpoint/mail logs for any signs of execution in `AppData\Roaming\`.
 
