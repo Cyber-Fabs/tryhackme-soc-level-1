@@ -24,7 +24,7 @@
   - **`sha256sum` (Linux):** Safely generates the SHA256 hash of a suspicious attachment inside a lab or sandbox environment (`sha256sum shady_attachment.pdf`)[cite: 19].
   - **Cisco Talos File Reputation:** Looks up file hashes to identify malicious flags and detection aliases (e.g., `Phishing/PDF.Malurl.XG5`, `PDF.PhishingX-gen [Phish]`)[cite: 19].
   - **VirusTotal:** Checks file hashes, URLs, IPs, and domains across dozens of security vendors (e.g., `33/65` detections) and provides threat labels, categories, and behavior tags[cite: 20].- **All-in-One Phishing Investigation Platforms:**
-  - **PhishTool:** Centralizes phishing triage by combining email metadata, rendered/raw HTML and source views, authentication results (`SPF`/`DKIM`/`DMARC`), transmission hops, embedded URL extraction, built-in **VirusTotal** lookups, and formal case resolution (disposition, flagged artifacts, classification codes, and analyst notes)[cite: 21, 22, 23].
+  - **PhishTool:** Centralizes phishing triage by combining email metadata, rendered/raw HTML and source views, authentication results (`SPF`/`DKIM`/`DMARC`), transmission hops, embedded URL extraction, built-in **VirusTotal** lookups, and formal case resolution (disposition, flagged artifacts, classification codes, and analyst notes)[cite: 21, 22, 23].| **Phishing Analysis Tools** | Google Admin Toolbox (Messageheader), IPinfo, URLScan.io, Cisco Talos, CyberChef, VirusTotal, PhishTool, ANY.RUN (`CVE-2017-11882`) | [View Write-Up](./phishing-analysis-tools/README.md) |
 
 
 
